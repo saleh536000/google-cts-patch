@@ -20,17 +20,14 @@ val forceCircleToSearchPatch = bytecodePatch(
     name = "Force Circle to Search (No Gemini)",
     description = "يمنع فتح واجهة Gemini ويجبر تطبيق Google على تشغيل دائرة البحث مباشرة",
 ) {
-    compatibleWith(
-        "com.google.android.googlequicksearchbox",
-        "com.google.android.googlequicksearchbox.morphe",
-    )
+    compatibleWith("com.google.android.googlequicksearchbox")
 
     execute {
-        patchMethods(this)
+        applyCircleToSearchPatch(this)
     }
 }
 
-private fun patchMethods(context: BytecodePatchContext) = with(context) {
+private fun applyCircleToSearchPatch(context: BytecodePatchContext) = with(context) {
     disableGeminiFingerprint.methodOrNull?.addInstructions(
         0,
         """
