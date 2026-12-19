@@ -2,6 +2,7 @@ package app.revanced.patches.example
 
 import app.revanced.patcher.extensions.InstructionExtensions.addInstructions
 import app.revanced.patcher.fingerprint
+import app.revanced.patcher.patch.BytecodePatchContext
 import app.revanced.patcher.patch.bytecodePatch
 
 private val disableGeminiFingerprint = fingerprint {
@@ -25,22 +26,24 @@ val forceCircleToSearchPatch = bytecodePatch(
     )
 
     execute {
-        // 1. تعطيل واجهة Gemini (Robin) بإرجاع القيمة False (0x0)
-        disableGeminiFingerprint.methodOrNull?.addInstructions(
-            0,
-            """
-                const/4 v0, 0x0
-                return v0
-            """,
-        )
-
-        // 2. إجبار تفعيل دائرة البحث (Omni) بإرجاع القيمة True (0x1)
-        enableOmniFingerprint.methodOrNull?.addInstructions(
-            0,
-            """
-                const/4 v0, 0x1
-                return v0
-            """,
-        )
+        patchMethods(this)
     }
+}
+
+private fun patchMethods(context: BytecodePatchContext) = with(context) {
+    disableGeminiFingerprint.methodOrNull?.addInstructions(
+        0,
+        """
+            const/4 v0, 0x0
+            return v0
+        """,
+    )
+
+    enableOmniFingerprint.methodOrNull?.addInstructions(
+        0,
+        """
+            const/4 v0, 0x1
+            return v0
+        """,
+    )
 }
